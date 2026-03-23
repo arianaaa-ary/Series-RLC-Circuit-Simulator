@@ -1,0 +1,123 @@
+function reactanta(R, L, C, f)
+    if nargin < 1, R = 0; end
+    if nargin < 2, L = 0; end
+    if nargin < 3, C = 0; end
+    if nargin < 4, f = 0; end
+
+    close all;
+
+    % interfața
+    Fig = figure('Name', 'Reactanța inductivă. Reactanța capacitivă', ...
+                 'Numbertitle', 'off', ...
+                 'Color', '#F4F1DE', ...
+                 'Units', 'normalized', ...
+                 'Position', [0.2 0.2 0.7 0.7]);
+
+    % imagine
+    subplot(2, 2, 2);
+    try
+        w = imread('RLC_serie.bmp');
+        image(w);
+        axis off;
+    catch
+        warning('Image file RLC_serie.bmp not found!');
+    end
+    set(gca, 'Position', [0.35 0.5 0.4 0.47]);
+
+    % meniu
+    meniu_1 = uimenu('Label', 'Meniu');
+    uimenu(meniu_1, 'Label', 'Back', 'Callback','close all;start;');
+    uimenu(meniu_1, 'Label', 'Exit', 'Callback', 'close;', 'Accelerator', 'Q');
+
+    % butoane parametrii
+    R_input = createInputField('R [Ohm]', [0.081 0.915 0.08 0.04], [0.165 0.915 0.07 0.04], R);
+    L_input = createInputField('L [H]', [0.081 0.815 0.07 0.04], [0.165 0.815 0.07 0.04], L);
+    C_input = createInputField('C [F]', [0.081 0.715 0.07 0.04], [0.165 0.715 0.07 0.04], C);
+    F_input = createInputField('F [Hz]',[0.081 0.615 0.07 0.04], [0.165 0.615 0.07 0.04], f);
+   
+    % buton generare grafic
+    uicontrol('Style', 'pushbutton', ...
+              'Units', 'normalized', ...
+              'Position', [0.081 0.53 0.15 0.05], ...
+              'BackgroundColor', '#F69F95', ...
+              'FontSize', 11, ...
+              'FontWeight', 'bold', ...
+              'String', 'Generează grafice', ...
+              'Callback', @(~,~) generateReactancePlot(str2double(get(R_input, 'String')), ...
+                                                      str2double(get(L_input, 'String')), ...
+                                                      str2double(get(C_input, 'String')), ...
+                                                      str2double(get(F_input, 'String'))));
+
+    % butoane pentru afisarea valorilor reactanțelor
+    X_L_display = uicontrol('Style', 'text', ...
+                            'Units', 'normalized', ...
+                            'Position', [0.8 0.85 0.15 0.05], ... 
+                            'BackgroundColor', '#fcdf4e', ...
+                            'FontSize', 12, ...
+                            'FontWeight', 'bold', ...
+                            'String', 'X_L: 0 Ohm');
+                        
+    X_C_display = uicontrol('Style', 'text', ...
+                            'Units', 'normalized', ...
+                            'Position', [0.8 0.91 0.15 0.05], ... 
+                            'BackgroundColor', '#fcdf4e', ...
+                            'FontSize', 12, ...
+                            'FontWeight', 'bold', ...
+                            'String', 'X_C: 0 Ohm');
+
+    % funcția pentru generarea graficului reactanței inductive și capacitive
+    function generateReactancePlot(R, L, C, f)
+        f_vals = linspace(1, 1000, 1000); % Variația frecvenței (de la 1 Hz la 1000 Hz)
+        w = 2 .* pi .* f_vals;  % Frecvența unghiulară
+
+        % Calculul reactanței inductive și capacitive
+        X_L = w .* L;  % Reactanța inductivă
+        X_C = 1 ./ (w .* C);  % Reactanța capacitivă
+
+        % Calculul reactanței pentru frecvența introdusă de utilizator
+        X_L_user = 2 * pi * f * L;  % Reactanța inductivă la frecvența f
+        X_C_user = 1 / (2 * pi * f * C);  % Reactanța capacitivă la frecvența f
+
+        % actualizarea valorilor reactanței pe butoane
+        set(X_L_display, 'String', sprintf('X_L: %.2f Ohm', X_L_user));
+        set(X_C_display, 'String', sprintf('X_C: %.2f Ohm', X_C_user));
+
+        % Graficul reactanței inductive
+        subplot(2, 2, 3); % Plasăm acest grafic într-o poziție mai mică
+        set(gca, 'Position', [0.1 0.1 0.4 0.35]); % Mărim dimensiunile graficului
+        plot(f_vals, X_L, 'b');  % graficul reactanței inductive
+        grid on;
+        
+        title('Variația reactanței inductive', 'FontSize', 12);
+        xlabel('Frecvență [Hz]', 'FontSize', 10);
+        ylabel('Reactanță Inductivă [Ohm]', 'FontSize', 10);
+
+        % Graficul reactanței capacitive
+        subplot(2, 2, 4); % Plasăm acest grafic într-o poziție mai mică
+        set(gca, 'Position', [0.55 0.1 0.4 0.35]); % Mărim dimensiunile graficului
+        plot(f_vals, X_C, 'r');  % graficul reactanței capacitive
+        grid on;
+        
+        title('Variația reactanței capacitive', 'FontSize', 12);
+        xlabel('Frecvență [Hz]', 'FontSize', 10);
+        ylabel('Reactanță Capacitivă [Ohm]', 'FontSize', 10);
+    end
+end
+
+% funcția pentru crearea câmpurilor de input
+function inputHandle = createInputField(label, labelPos, fieldPos, defaultValue)
+    uicontrol('Style', 'text', ...
+              'Units', 'normalized', ...
+              'Position', labelPos, ...
+              'BackgroundColor', '#fcdf4e', ...
+              'FontWeight', 'BOLD', ...
+              'FontSize', 11, ...
+              'String', label);
+    inputHandle = uicontrol('Style', 'edit', ...
+                            'Units', 'normalized', ...
+                            'Position', fieldPos, ...
+                            'BackgroundColor', '#fcdf4e', ...
+                            'FontSize', 11, ...
+                            'String', num2str(defaultValue));
+end
+

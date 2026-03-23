@@ -1,0 +1,103 @@
+function impedanta(R, L, C, f)
+    if nargin < 1, R = 0; end
+    if nargin < 2, L = 0; end
+    if nargin < 3, C = 0; end
+    if nargin < 4, f = 0; end
+
+    close all;
+
+    % interfața
+    Fig = figure('Name', 'Impedanța echivalentă', ...
+                 'Numbertitle', 'off', ...
+                 'Color', '#F4F1DE', ...
+                 'Units', 'normalized', ...
+                 'Position', [0.2 0.2 0.7 0.7]);
+
+    % imagine
+    subplot(2, 2, 2);
+    try
+        w = imread('RLC_serie.bmp');
+        image(w);
+        axis off;
+    catch
+        warning('Image file RLC_serie.bmp not found!');
+    end
+    set(gca, 'Position', [0.35 0.5 0.555 0.47]);
+
+    % meniu
+    meniu_1 = uimenu('Label', 'Meniu');
+    uimenu(meniu_1, 'Label', 'Back', 'Callback','close all;start;');
+    uimenu(meniu_1, 'Label', 'Exit', 'Callback', 'close;', 'Accelerator', 'Q');
+
+    % butoane parametrii
+    R_input = createInputField('R [Ohm]', [0.081 0.915 0.08 0.04], [0.165 0.915 0.07 0.04], R);
+    L_input = createInputField('L [H]', [0.081 0.815 0.07 0.04], [0.165 0.815 0.07 0.04], L);
+    C_input = createInputField('C [F]', [0.081 0.715 0.07 0.04], [0.165 0.715 0.07 0.04], C);
+    F_input = createInputField('F [Hz]',[0.081 0.615 0.07 0.04], [0.165 0.615 0.07 0.04] , f);
+   
+    % buton generare grafic
+    uicontrol('Style', 'pushbutton', ...
+              'Units', 'normalized', ...
+              'Position', [0.081 0.415 0.15 0.05], ...
+              'BackgroundColor', '#F69F95', ...
+              'FontSize', 11, ...
+              'FontWeight', 'bold', ...
+              'String', 'Generează grafic', ...
+              'Callback', @(~,~) generateImpedancePlot(str2double(get(R_input, 'String')), ...
+                                                      str2double(get(L_input, 'String')), ...
+                                                      str2double(get(C_input, 'String')), ...
+                                                      str2double(get(F_input, 'String'))));
+
+    % buton pentru afisarea valorii impedantei
+    impedanceDisplay = uicontrol('Style', 'text', ...
+                                 'Units', 'normalized', ...
+                                 'Position', [0.8 0.42 0.2 0.05], ... 
+                                 'BackgroundColor', '#fcdf4e', ...
+                                 'FontSize', 12, ...
+                                 'FontWeight', 'bold', ...
+                                 'String', 'Impedanța: 0 Ohm');
+
+    % funcția pentru generarea graficului impedantei
+    function generateImpedancePlot(R, L, C, f)
+        f_vals = linspace(1, 1000, 1000); % Variația frecvenței (de la 1 Hz la 1000 Hz)
+        w = 2 .* pi .* f_vals;  % Frecvența unghiulară
+
+        % Calculul impedantei pentru fiecare frecvență
+        Z = R + 1i .* w .* L - 1i ./ (w .* C); % Impedanța în funcție de frecvență
+        Z_magnitude = abs(Z);         % Modulul impedantei
+
+        % Calculul impedanței pentru frecvența introdusă de utilizator
+        Z_user = R + 1i * 2 * pi * f * L - 1i / (2 * pi * f * C);  % Impedanța pentru frecvența f
+        Z_user_magnitude = abs(Z_user);  % Modulul impedantei pentru frecvența specificată
+
+        % actualizarea valorii impedantei pe buton
+        set(impedanceDisplay, 'String', sprintf('Impedanța: %.2f Ohm', Z_user_magnitude));
+
+        % graficul impedantei
+        subplot(2, 1, 2);
+        set(gca, 'Position', [0.1 0.05 0.8 0.35]);
+        plot(f_vals, Z_magnitude, 'b');  % graficul impedantei în funcție de frecvență
+        grid on;
+        
+        title('Variația impedanței în circuitul RLC', 'FontSize', 15);
+        xlabel('Frecvență [Hz]', 'FontSize', 12);
+        ylabel('Impedanță [Ohm]', 'FontSize', 12);
+    end
+end
+
+% funcția pentru crearea câmpurilor de input
+function inputHandle = createInputField(label, labelPos, fieldPos, defaultValue)
+    uicontrol('Style', 'text', ...
+              'Units', 'normalized', ...
+              'Position', labelPos, ...
+              'BackgroundColor', '#fcdf4e', ...
+              'FontWeight', 'BOLD', ...
+              'FontSize', 11, ...
+              'String', label);
+    inputHandle = uicontrol('Style', 'edit', ...
+                            'Units', 'normalized', ...
+                            'Position', fieldPos, ...
+                            'BackgroundColor', '#fcdf4e', ...
+                            'FontSize', 11, ...
+                            'String', num2str(defaultValue));
+end
